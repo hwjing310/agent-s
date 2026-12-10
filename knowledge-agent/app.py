@@ -9,6 +9,7 @@ import argparse
 import json
 import logging
 import os
+import sqlite3
 import sys
 import uuid
 from pathlib import Path
@@ -24,6 +25,9 @@ from runtime import DATA, ROOT, LiveModel, baseline, resources
 os.system("")
 C = {"bold": "\x1b[1m", "dim": "\x1b[2m", "cyan": "\x1b[36m",
      "green": "\x1b[32m", "red": "\x1b[31m", "reset": "\x1b[0m"}
+# 聊天界面里出现这些开头时，按“误输入系统命令”处理
+SHELL_WORDS = {"python", "py", "pip", "git", "uvicorn", "cd", "dir", "ls",
+               "pytest", "streamlit", "node", "npm", "cls"}
 BANNER = f"""{C['bold']}知识库助手{C['reset']}
 {C['dim']}直接提问即可；输入 help 看命令，exit 返回菜单。{C['reset']}"""
 HELP = ("new 新会话　clear 清空本会话　memory 看偏好　"
@@ -62,6 +66,11 @@ def _chat(saver, index, prefs, user, session):
             print()
             break
         if not question:
+            continue
+        # 这里是聊天界面，系统命令不会被执行；直接提示，避免误发给模型
+        if question.split()[0].lower() in SHELL_WORDS:
+            print(f"{C['dim']}这里是聊天界面，不能执行系统命令。"
+                  f"输入 exit 返回菜单，在菜单里选 t 运行测试。{C['reset']}")
             continue
         if question.lower() in {"exit", "q"}:
             break
@@ -107,8 +116,12 @@ def _chat(saver, index, prefs, user, session):
             _clear_line()
             # 只记录异常类型，不输出 API 密钥等敏感信息
             logging.error("操作失败 type=%s", type(exc).__name__)
-            print(f"{C['red']}操作未完成（{type(exc).__name__}）。"
-                  f"请核对命令参数、配置、资料或服务状态。{C['reset']}")
+            if isinstance(exc, sqlite3.OperationalError):
+                print(f"{C['red']}数据库正被其他进程占用。"
+                      f"请关闭其他助手窗口后重试。{C['reset']}")
+            else:
+                print(f"{C['red']}操作未完成（{type(exc).__name__}）。"
+                      f"请核对命令参数、配置、资料或服务状态。{C['reset']}")
     print(f"{C['dim']}已退出。会话已保存，下次启动同会话可继续。{C['reset']}")
 
 
@@ -135,9 +148,14 @@ def main():
         index.close()
         return
 
-    # 会话检查点持久化到 SQLite，退出后可恢复
-    with SqliteSaver.from_conn_string(str(DATA / "sessions.db")) as saver:
-        _chat(saver, index, prefs, user, session)
+    # 显式连接并设置 busy timeout，多个进程同时打开时避免 database is locked
+    conn = sqlite3.connect(str(DATA / "sessions.db"),
+                           check_same_thread=False, timeout=30)
+    conn.execute("PRAGMA journal_mode=WAL")
+    try:
+        _chat(SqliteSaver(conn), index, prefs, user, session)
+    finally:
+        conn.close()
     index.close()
 
 

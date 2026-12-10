@@ -56,6 +56,12 @@ def main():
         except (EOFError, KeyboardInterrupt):
             print("\n已退出。")
             break
+        if not text:
+            continue
+        if text.split()[0].lower() in {"python", "py", "pip", "git", "uvicorn",
+                                       "cd", "dir", "ls", "pytest", "node", "npm"}:
+            print("这里是聊天界面，不能执行系统命令。输入 exit 返回菜单。")
+            continue
         if text.lower() in {"exit", "/exit", "q"}:
             break
         if text.lower() in {"help", "/help"}:
