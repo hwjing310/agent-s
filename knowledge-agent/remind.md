@@ -18,7 +18,7 @@
 - 回答下方用暗色列出每条证据：16 位 ref、来源文件、页单元、字符区间、相似度、原文。
 - 依赖 ANSI 转义（启动时 `os.system("")` 已兜底），用 Windows Terminal / PowerShell 效果最佳；旧 cmd 若出现乱码转义符，忽略不影响功能。
 - `Ctrl+C` 只中断当前轮，不会丢会话；`/exit` 退出，下次同 `--session` 启动自动恢复历史。
-- REPL 命令：`/new`（新会话）`/clear`（删本会话检查点）`/memory` `/remember <键> <值>` `/forget <键>` `/baseline <问题>`（固定检索基线对照）`/exit`。
+- REPL 命令（不需要斜杠）：`help` 看帮助 `new`（新会话）`clear`（删本会话检查点）`memory` `remember 键=值` `forget 键` `baseline 问题`（固定检索基线对照）`exit`（返回主菜单）。
 - 会话持久化在 `data/sessions.db`；`/clear` 只删检查点，偏好和知识库保留。
 - 入库仍用命令行参数：`python app.py --ingest docs/alice/xxx.md`。
 
