@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      DEMO_ALICE_TOKEN: ${DEMO_ALICE_TOKEN}
+      DEMO_BOB_TOKEN: ${DEMO_BOB_TOKEN}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data/backend:/app/data/backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build: .
+    command: ["streamlit", "run", "ui.py", "--server.address", "0.0.0.0"]
+    environment:
+      API_BASE: http://backend:8000
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      MODEL_NAME: ${MODEL_NAME:-deepseek-flash}
+      EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-small-zh-v1.5}
+      EMBED_REVISION: ${EMBED_REVISION:-}
+      HF_HOME: /models
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./data/frontend:/app/data/frontend
+      - model_cache:/models
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  model_cache:
