@@ -8,34 +8,90 @@
 | 知识库问答 | 基于本地资料回答并给出引用 | BGE 向量检索、Chroma、LangGraph 检查点、长期偏好 |
 | 电商客服 | 售前咨询、订单查询、售后受理、人工工单 | FastAPI 鉴权、草稿/提交分离、幂等确认、事务 |
 
-## 快速开始
+## 快速开始（按顺序执行，共 5 步）
+
+前提：已安装 Python 3.10+。验证：命令行输入 `python --version` 能显示版本号。
+
+### 第 1 步：获取代码，进入项目目录
+
+```powershell
+git clone https://github.com/hwjing310/agent-s.git
+cd agent-s
+```
+
+下载 ZIP 的解压后进入解压目录。**之后每一步都在这个目录执行**，PowerShell 提示符应以 `...\agent-s>` 结尾。
+
+### 第 2 步：建虚拟环境，装依赖
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
-
-Copy-Item .env.example .env      # 填入 DEEPSEEK_API_KEY 和两个演示令牌
-python main.py                   # 打开工作台菜单
 ```
 
-工作台菜单只有四个选项：
+- 提示 `.\.venv\Scripts\pip 无法识别`：重跑上一行 `python -m venv .venv`；仍失败就改用 `python -m pip install -r requirements.txt`
+- 结束时看到大量 `Successfully installed ...` 即成功（需几分钟）。
+
+### 第 3 步：写配置文件
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+在记事本里改三处后保存：
+
+| 键 | 填什么 |
+|---|---|
+| `DEEPSEEK_API_KEY` | 你的 DeepSeek API Key（必须） |
+| `DEMO_ALICE_TOKEN` | 任意一串随机字符（如 `alice-token-123`） |
+| `DEMO_BOB_TOKEN` | 另一串随机字符（与 Alice 的不同即可） |
+
+### 第 4 步：启动工作台 ← 多数"启动不了"是漏了这一步
+
+```powershell
+python main.py
+```
+
+**必须看到下面的菜单才算启动成功：**
 
 ```text
-  1  任务助手
-  2  知识库问答
-  3  电商客服
+========== Agent 工作台 ==========
+  1  任务助手     增删改查待办任务
+  2  知识库问答   基于本地资料回答并给出引用
+  3  电商客服     售前、订单、售后与人工工单
   t  运行全部测试
   q  退出
+==================================
+请选择：
 ```
 
-也可以直接进入某个助手：
+### 第 5 步：在菜单里按数字
+
+输入 `1` / `2` / `3` 回车进入对应助手；`t` 跑测试；`q` 退出。
+
+> ⚠️ **常见误解**：装完依赖后直接在 PowerShell 提示符（`PS C:\...>`）下敲 `1` 是**无效的**——那只是 PowerShell 在回显数字，不是工作台。先运行 `python main.py`，等菜单出现，再按数字。
+
+也可以跳过菜单直接进入：
 
 ```powershell
 python main.py task    # 任务助手
 python main.py kb      # 知识库问答
-python main.py shop    # 电商客服
+python main.py shop    # 电商客服（需先看下文"电商客服额外依赖"）
 python main.py test    # 全部测试
 ```
+
+## 启动不了？对照这张表
+
+| 现象 | 原因 | 解决 |
+|---|---|---|
+| 在 `PS ...>` 提示符下按 `1` 没反应 | 还没运行 `python main.py` | 先运行 `python main.py`，看到菜单后再按数字 |
+| `.\.venv\Scripts\pip 无法识别...` | 虚拟环境没建成 | 重跑 `python -m venv .venv`；仍失败用 `python -m pip install -r requirements.txt` |
+| `找不到路径 ...\.env.example` | 不在项目目录 | `cd` 到含 `main.py` 的目录（提示符应为 `...\agent-s>`） |
+| 启动后提示"尚未配置 DEEPSEEK_API_KEY" | .env 没填 | `notepad .env` 填真实 Key，保存后重新 `python main.py` |
+| 知识库回答"没有相关资料" | 公开资料未入库 | `cd knowledge-agent` 运行 `python ingest.py`，再回菜单 |
+| 电商客服提示"业务服务不可达" | 后端服务没启动 | 另开终端运行下文 uvicorn 命令 |
+| `database is locked` / 数据库被占用 | 同时开了多个助手窗口 | 关掉其他窗口后重试 |
+| `python 不是内部或外部命令` | Python 未装或不在 PATH | 装 Python 3.10+，安装时勾选 Add python.exe to PATH |
 
 在任一助手里，**直接说人话即可**；只有四个简单命令：
 
