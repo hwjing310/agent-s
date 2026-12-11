@@ -10,12 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PY = sys.executable
 
-# 每个项目一条命令；None 表示该项目暂无自动化测试
+# 每个项目一条命令；-v 逐项打印每个用例的名称与结果
 SUITES = [
-    ("任务助手", "task-agent", ["-m", "unittest", "test_project.py"]),
-    ("知识库问答", "knowledge-agent", ["-m", "unittest", "test_kb.py"]),
+    ("任务助手", "task-agent",
+     ["-m", "unittest", "-v", "test_project.py"]),
+    ("知识库问答", "knowledge-agent",
+     ["-m", "unittest", "-v", "test_kb.py"]),
     ("电商客服", "ecommerce-agent",
-     ["-m", "unittest", "test_system.py", "test_index.py"]),
+     ["-m", "unittest", "-v", "test_system.py", "test_index.py"]),
 ]
 
 
@@ -32,7 +34,8 @@ def main():
                               capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         output = (proc.stderr or "") + (proc.stdout or "")
-        print(output.strip()[-1500:] or "（无输出）")
+        # 逐项用例名 + 结果都要展示；只在异常超长时截尾
+        print(output.strip()[-8000:] or "（无输出）")
         match = re.search(r"Ran (\d+) tests", output)
         count = int(match.group(1)) if match else 0
         total += count
