@@ -10,7 +10,17 @@
 
 ## 快速开始（按顺序执行，共 5 步）
 
-前提：已安装 Python 3.10+。验证：命令行输入 `python --version` 能显示版本号。
+前提：机器上有可用的 Python 3.10+。**先验证**：
+
+```powershell
+python --version
+```
+
+- 显示版本号（如 `Python 3.12.x`）→ 继续。
+- **没有任何输出**、或弹出 Microsoft Store → 你的 `python` 是商店占位程序（Windows 自带假命令）。到 **设置 → 应用 → 高级应用设置 → 应用执行别名**，关闭 `python.exe` 和 `python3.exe` 两项，再安装 python.org 的 Python（安装时勾选 **Add python.exe to PATH**）。
+- `py --version` 报 `Unable to create process` → py 启动器指向了已卸载的 Python，同样按上一条安装。
+
+> 只要本项目目录下已有 `.venv` 文件夹，即使系统 `python` 损坏，也能用 `.\.venv\Scripts\python.exe` 完成一切（下文所有命令都按此写法，不依赖系统 python）。
 
 ### 第 1 步：获取代码，进入项目目录
 
@@ -25,10 +35,10 @@ cd agent-s
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-- 提示 `.\.venv\Scripts\pip 无法识别`：重跑上一行 `python -m venv .venv`；仍失败就改用 `python -m pip install -r requirements.txt`
+- 第 1 行没任何输出就返回 → `python` 是商店占位程序，按"前提"修复（本机已装好 Python 的话也可以直接用它的完整路径执行）。
 - 结束时看到大量 `Successfully installed ...` 即成功（需几分钟）。
 
 ### 第 3 步：写配置文件
@@ -49,7 +59,7 @@ notepad .env
 ### 第 4 步：启动工作台 ← 多数"启动不了"是漏了这一步
 
 ```powershell
-python main.py
+.\.venv\Scripts\python.exe main.py
 ```
 
 **必须看到下面的菜单才算启动成功：**
@@ -69,26 +79,28 @@ python main.py
 
 输入 `1` / `2` / `3` 回车进入对应助手；`t` 跑测试；`q` 退出。
 
-> ⚠️ **常见误解**：装完依赖后直接在 PowerShell 提示符（`PS C:\...>`）下敲 `1` 是**无效的**——那只是 PowerShell 在回显数字，不是工作台。先运行 `python main.py`，等菜单出现，再按数字。
+> ⚠️ **常见误解**：装完依赖后直接在 PowerShell 提示符（`PS C:\...>`）下敲 `1` 是**无效的**——那只是 PowerShell 在回显数字，不是工作台。先运行 `main.py`，等菜单出现，再按数字。
 
-也可以跳过菜单直接进入：
+也可以跳过菜单直接进入（把 `python` 换成 `.\.venv\Scripts\python.exe` 更可靠）：
 
 ```powershell
-python main.py task    # 任务助手
-python main.py kb      # 知识库问答
-python main.py shop    # 电商客服（需先看下文"电商客服额外依赖"）
-python main.py test    # 全部测试
+.\.venv\Scripts\python.exe main.py task    # 任务助手
+.\.venv\Scripts\python.exe main.py kb      # 知识库问答
+.\.venv\Scripts\python.exe main.py shop    # 电商客服（需先看下文"电商客服额外依赖"）
+.\.venv\Scripts\python.exe main.py test    # 全部测试
 ```
 
 ## 启动不了？对照这张表
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
-| 在 `PS ...>` 提示符下按 `1` 没反应 | 还没运行 `python main.py` | 先运行 `python main.py`，看到菜单后再按数字 |
-| `.\.venv\Scripts\pip 无法识别...` | 虚拟环境没建成 | 重跑 `python -m venv .venv`；仍失败用 `python -m pip install -r requirements.txt` |
+| `python main.py` **没有任何输出就返回** | `python` 是 Microsoft Store 占位程序（假命令） | 用 `.\.venv\Scripts\python.exe main.py`；根治：设置→应用→应用执行别名，关闭 python.exe/python3.exe 后安装 python.org 的 Python |
+| `py --version` 报 `Unable to create process` | py 启动器指向已卸载的 Python | 不用 `py`，改用 `.\.venv\Scripts\python.exe`；或重装 python.org 的 Python |
+| 在 `PS ...>` 提示符下按 `1` 没反应 | 还没运行 `main.py` | 先运行 `.\.venv\Scripts\python.exe main.py`，看到菜单后再按数字 |
+| `.\.venv\Scripts\pip 无法识别...` | 虚拟环境没建成 | 重跑 `python -m venv .venv`（确认无静默失败）；仍失败用 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
 | `找不到路径 ...\.env.example` | 不在项目目录 | `cd` 到含 `main.py` 的目录（提示符应为 `...\agent-s>`） |
-| 启动后提示"尚未配置 DEEPSEEK_API_KEY" | .env 没填 | `notepad .env` 填真实 Key，保存后重新 `python main.py` |
-| 知识库回答"没有相关资料" | 公开资料未入库 | `cd knowledge-agent` 运行 `python ingest.py`，再回菜单 |
+| 启动后提示"尚未配置 DEEPSEEK_API_KEY" | .env 没填 | `notepad .env` 填真实 Key，保存后重新启动 |
+| 知识库回答"没有相关资料" | 公开资料未入库 | `cd knowledge-agent` 运行 `.\.venv\Scripts\python.exe ingest.py`，再回菜单 |
 | 电商客服提示"业务服务不可达" | 后端服务没启动 | 另开终端运行下文 uvicorn 命令 |
 | `database is locked` / 数据库被占用 | 同时开了多个助手窗口 | 关掉其他窗口后重试 |
 | `python 不是内部或外部命令` | Python 未装或不在 PATH | 装 Python 3.10+，安装时勾选 Add python.exe to PATH |
@@ -110,20 +122,20 @@ python main.py test    # 全部测试
 
 ```powershell
 cd ecommerce-agent
-python -m uvicorn backend:create_app --factory --host 127.0.0.1 --port 8000
+..\..\.venv\Scripts\python.exe -m uvicorn backend:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-然后回到根目录 `python main.py shop`。首次使用需入库公开资料：
+然后回到根目录 `.\.venv\Scripts\python.exe main.py shop`。首次使用需入库公开资料：
 
 ```powershell
 cd ecommerce-agent
-python ingest.py
+..\..\.venv\Scripts\python.exe ingest.py
 ```
 
 ## 测试
 
 ```powershell
-python run_tests.py
+.\.venv\Scripts\python.exe run_tests.py
 ```
 
 当前结果：**82 项全部通过**。
