@@ -47,7 +47,9 @@ def main():
     from dotenv import load_dotenv
     from openai import APIError
     load_dotenv(ROOT / ".env")
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    # 默认只显示警告；排查问题时设置 LOG_LEVEL=INFO 可看到请求与工具调用明细
+    logging.basicConfig(level=os.getenv("LOG_LEVEL", "WARNING").upper(),
+                        format="%(levelname)s %(message)s")
     agent = TaskAgent(LiveModel(), TaskStore(ROOT / "data" / "tasks.db"))
     print("任务助手已启动。直接说要做什么；输入 help 看命令，exit 返回菜单。")
     while True:
