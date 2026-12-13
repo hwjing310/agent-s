@@ -34,8 +34,9 @@ def _print_answer(state):
 
 
 def main():
-    load_dotenv(ROOT.parent / ".env")
+    # 项目内 .env 优先，根目录 .env 仅作补缺，避免两处令牌不一致导致 401
     load_dotenv(ROOT / ".env")
+    load_dotenv(ROOT.parent / ".env")
     base = os.getenv("API_BASE", "http://127.0.0.1:8000")
     token = os.getenv("DEMO_BOB_TOKEN" if "--bob" in os.sys.argv
                       else "DEMO_ALICE_TOKEN", "")

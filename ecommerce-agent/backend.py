@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parent
 
 
 def create_app(path=None, tokens=None, clock=None):
+    # 与命令行入口保持一致：项目内 .env 优先，根目录 .env 仅作补缺
     load_dotenv(ROOT / ".env")
+    load_dotenv(ROOT.parent / ".env")
     if tokens is None:
         alice, bob = os.getenv("DEMO_ALICE_TOKEN", ""), os.getenv("DEMO_BOB_TOKEN", "")
         if (min(len(alice), len(bob)) < 16 or alice == bob
