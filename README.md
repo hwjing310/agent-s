@@ -100,7 +100,7 @@ notepad .env
 | `.\.venv\Scripts\pip 无法识别...` | 虚拟环境没建成 | 重跑 `python -m venv .venv`（确认无静默失败）；仍失败用 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
 | `找不到路径 ...\.env.example` | 不在项目目录 | `cd` 到含 `main.py` 的目录（提示符应为 `...\agent-s>`） |
 | 启动后提示"尚未配置 DEEPSEEK_API_KEY" | .env 没填 | `notepad .env` 填真实 Key，保存后重新启动 |
-| 知识库回答"没有相关资料" | 公开资料未入库 | `cd knowledge-agent` 运行 `.\.venv\Scripts\python.exe ingest.py`，再回菜单 |
+| 知识库回答"没有相关资料" | 公开资料未入库 | `cd knowledge-agent` 后运行 `..\.venv\Scripts\python.exe app.py --ingest docs\alice\course.md`（其余两篇同理），再回菜单 |
 | 电商客服提示"业务服务不可达" | 后端服务没启动 | 另开终端运行下文 uvicorn 命令 |
 | `database is locked` / 数据库被占用 | 同时开了多个助手窗口 | 关掉其他窗口后重试 |
 | `python 不是内部或外部命令` | Python 未装或不在 PATH | 装 Python 3.10+，安装时勾选 Add python.exe to PATH |
@@ -122,14 +122,16 @@ notepad .env
 
 ```powershell
 cd ecommerce-agent
-..\..\.venv\Scripts\python.exe -m uvicorn backend:create_app --factory --host 127.0.0.1 --port 8000
+..\.venv\Scripts\python.exe -m uvicorn backend:create_app --factory --host 127.0.0.1 --port 8000
 ```
+
+注意：进入子目录后，虚拟环境在**上一层**，所以是 `..\.venv`（一个 `..`），不是 `..\..\.venv`。
 
 然后回到根目录 `.\.venv\Scripts\python.exe main.py shop`。首次使用需入库公开资料：
 
 ```powershell
 cd ecommerce-agent
-..\..\.venv\Scripts\python.exe ingest.py
+..\.venv\Scripts\python.exe ingest.py
 ```
 
 ## 测试
