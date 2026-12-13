@@ -20,3 +20,6 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# 演示视频录制临时文件
+.tmp_record/
